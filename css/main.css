@@ -1,0 +1,300 @@
+/* =========================================================================
+القسم الترحيبي (Hero Section)
+========================================================================= */
+.hero {
+background: linear-gradient(to left, var(--slate-900), var(--slate-800), #172554);
+color: #fff;
+padding: 4rem 0;
+}
+
+.hero-grid {
+display: grid;
+grid-template-columns: 1.3fr 0.9fr;
+gap: 2.5rem;
+align-items: center;
+}
+
+.hero-tag {
+display: inline-flex;
+align-items: center;
+gap: 0.5rem;
+background: rgba(255, 255, 255, 0.1);
+border: 1px solid rgba(255, 255, 255, 0.15);
+padding: 0.4rem 1rem;
+border-radius: 99px;
+font-size: 0.8rem;
+color: #fcd34d;
+margin-bottom: 1.25rem;
+}
+
+.hero-content h2 {
+font-size: 2.6rem;
+font-weight: 800;
+line-height: 1.25;
+margin-bottom: 1rem;
+}
+
+.hero-content h2 span {
+color: var(--amber);
+}
+
+.hero-content p {
+color: #cbd5e1;
+font-size: 1rem;
+margin-bottom: 1.75rem;
+}
+
+.hero-actions {
+display: flex;
+flex-wrap: wrap;
+gap: 0.85rem;
+}
+
+.showcase-card {
+background: rgba(255, 255, 255, 0.08);
+backdrop-filter: blur(12px);
+border: 1px solid rgba(255, 255, 255, 0.15);
+padding: 1.5rem;
+border-radius: 24px;
+}
+
+.showcase-grid {
+display: grid;
+grid-template-columns: 1fr 1fr;
+gap: 1rem;
+}
+
+.showcase-item {
+background: rgba(15, 23, 42, 0.7);
+border: 1px solid rgba(255, 255, 255, 0.1);
+padding: 1.1rem;
+border-radius: 16px;
+text-align: center;
+display: flex;
+flex-direction: column;
+gap: 0.25rem;
+}
+
+.showcase-item svg { width: 1.75rem; height: 1.75rem; margin: 0 auto 0.35rem; display: block; }
+.showcase-item strong { font-size: 0.9rem; }
+.showcase-item span { font-size: 0.75rem; color: var(--slate-400); }
+
+.showcase-footer {
+margin-top: 1rem;
+padding-top: 1rem;
+border-top: 1px solid rgba(255, 255, 255, 0.1);
+display: flex;
+justify-content: space-between;
+font-size: 0.75rem;
+color: #cbd5e1;
+}
+
+/* =========================================================================
+قسم المنتجات والتصنيفات (Catalog & Product Cards)
+========================================================================= */
+.catalog {
+padding: 3rem 1.25rem;
+}
+
+.catalog-header {
+display: flex;
+flex-wrap: wrap;
+justify-content: space-between;
+align-items: center;
+gap: 1rem;
+margin-bottom: 2rem;
+}
+
+.catalog-header h3 {
+font-size: 1.5rem;
+font-weight: 800;
+color: var(--slate-900);
+}
+
+.catalog-header p {
+font-size: 0.875rem;
+color: var(--slate-500);
+}
+
+.category-list {
+display: flex;
+flex-wrap: wrap;
+gap: 0.5rem;
+}
+
+.cat-btn {
+padding: 0.5rem 1rem;
+border-radius: 12px;
+font-size: 0.85rem;
+font-weight: 700;
+background: #fff;
+color: var(--slate-600);
+border: 1px solid var(--border-color);
+transition: 0.2s;
+}
+
+.cat-btn:hover { background: var(--bg-light); }
+.cat-btn.active {
+background: var(--slate-900);
+color: #fff;
+border-color: var(--slate-900);
+}
+
+.products-grid {
+display: grid;
+grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+gap: 1.5rem;
+}
+
+.product-card {
+background: #fff;
+border: 1px solid var(--border-color);
+border-radius: 22px;
+overflow: hidden;
+box-shadow: var(--shadow);
+display: flex;
+flex-direction: column;
+transition: transform 0.25s, box-shadow 0.25s;
+}
+
+.product-card:hover {
+transform: translateY(-4px);
+box-shadow: 0 12px 24px rgba(15, 23, 42, 0.1);
+}
+
+.product-banner {
+height: 200px;
+position: relative;
+overflow: hidden;
+}
+
+.product-banner img {
+width: 100%;
+height: 100%;
+object-fit: cover;
+}
+
+.product-icon-bg {
+width: 100%;
+height: 100%;
+display: flex;
+flex-direction: column;
+align-items: center;
+justify-content: center;
+color: #fff;
+}
+
+.product-icon-bg svg {
+width: 3.5rem;
+height: 3.5rem;
+margin-bottom: 0.6rem;
+}
+
+.product-icon-bg span {
+font-size: 0.75rem;
+opacity: 0.8;
+}
+
+/* ألوان خلفيات البطاقات */
+.theme-slate { background: linear-gradient(135deg, #1e293b, #1e3a8a); }
+.theme-rose { background: linear-gradient(135deg, #881337, #78350f); }
+.theme-blue { background: linear-gradient(135deg, #1e3a8a, #155e75); }
+.theme-zinc { background: linear-gradient(135deg, #18181b, #334155); }
+.theme-emerald { background: linear-gradient(135deg, #064e3b, #115e59); }
+.theme-indigo { background: linear-gradient(135deg, #312e81, #581c87); }
+.theme-orange { background: linear-gradient(135deg, #7c2d12, #7f1d1d); }
+.theme-amber { background: linear-gradient(135deg, #78350f, #854d0e); }
+
+.product-badge {
+position: absolute;
+top: 0.75rem;
+right: 0.75rem;
+background: var(--amber);
+color: var(--slate-900);
+font-size: 0.7rem;
+font-weight: 800;
+padding: 0.25rem 0.7rem;
+border-radius: 99px;
+}
+
+.product-rating {
+position: absolute;
+bottom: 0.75rem;
+left: 0.75rem;
+background: rgba(15, 23, 42, 0.8);
+color: #fff;
+font-size: 0.75rem;
+font-weight: 700;
+padding: 0.2rem 0.6rem;
+border-radius: 8px;
+display: flex;
+align-items: center;
+gap: 0.3rem;
+}
+
+.product-body {
+padding: 1.25rem;
+flex: 1;
+display: flex;
+flex-direction: column;
+justify-content: space-between;
+}
+
+.product-cat {
+font-size: 0.7rem;
+font-weight: 700;
+color: var(--blue);
+background: #eff6ff;
+padding: 0.2rem 0.6rem;
+border-radius: 6px;
+}
+
+.product-body h4 {
+font-size: 1rem;
+font-weight: 800;
+color: var(--slate-900);
+margin: 0.5rem 0 0.35rem;
+}
+
+.product-body p {
+font-size: 0.8rem;
+color: var(--slate-500);
+line-height: 1.5;
+}
+
+.product-footer {
+margin-top: 1.25rem;
+padding-top: 1rem;
+border-top: 1px solid var(--bg-light);
+display: flex;
+align-items: center;
+justify-content: space-between;
+}
+
+.product-price span {
+display: block;
+font-size: 0.7rem;
+color: var(--slate-400);
+}
+
+.product-price strong {
+font-size: 1.15rem;
+font-weight: 800;
+color: var(--slate-900);
+}
+
+.empty-state {
+text-align: center;
+padding: 4rem 1rem;
+background: #fff;
+border-radius: 24px;
+border: 1px solid var(--border-color);
+}
+.empty-state svg { width: 3rem; height: 3rem; color: #cbd5e1; margin: 0 auto 1rem; display: block; }
+.empty-state p { color: var(--slate-500); font-size: 0.875rem; margin: 0.4rem 0 1.2rem; }
+
+@media (max-width: 900px) {
+.hero-grid { grid-template-columns: 1fr; }
+.hero-showcase { display: none; }
+.hero-content h2 { font-size: 2rem; }
+}

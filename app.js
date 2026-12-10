@@ -1,42 +1,23 @@
-import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-import {
-  getAuth,
-  createUserWithEmailAndPassword,
-  signInWithEmailAndPassword,
-  signInAnonymously,
-  signInWithCustomToken,
-  onAuthStateChanged,
-  updateProfile,
-  signOut,
-} from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-import {
-  getFirestore,
-  doc,
-  setDoc,
-  getDoc,
-  collection,
-  addDoc,
-  onSnapshot,
-} from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+// =========================================================================
+// 1. LOCAL STORAGE BACK-END ENGINE
+// =========================================================================
+const LocalDB = {
+  getUsers: () => JSON.parse(localStorage.getItem("haqaebi_users") || "[]"),
+  saveUsers: (users) => localStorage.setItem("haqaebi_users", JSON.stringify(users)),
 
-// 1. Firebase Configuration & Initialization
-const appId = typeof __app_id !== "undefined" ? __app_id : "haqaebi-store-app";
-const firebaseConfig =
-  typeof __firebase_config !== "undefined"
-    ? JSON.parse(__firebase_config)
-    : null;
+  getSession: () => JSON.parse(localStorage.getItem("haqaebi_session") || "null"),
+  setSession: (user) => localStorage.setItem("haqaebi_session", JSON.stringify(user)),
 
-let firebaseApp = null;
-let auth = null;
-let db = null;
+  getCart: (uid) => JSON.parse(localStorage.getItem(`haqaebi_cart_${uid}`) || "[]"),
+  saveCart: (uid, items) => localStorage.setItem(`haqaebi_cart_${uid}`, JSON.stringify(items)),
 
-if (firebaseConfig) {
-  firebaseApp = initializeApp(firebaseConfig);
-  auth = getAuth(firebaseApp);
-  db = getFirestore(firebaseApp);
-}
+  getOrders: (uid) => JSON.parse(localStorage.getItem(`haqaebi_orders_${uid}`) || "[]"),
+  saveOrders: (uid, orders) => localStorage.setItem(`haqaebi_orders_${uid}`, JSON.stringify(orders)),
+};
 
-// 2. Product Catalog Data (All Types of Bags)
+// =========================================================================
+// 2. PRODUCT CATALOG DATA
+// =========================================================================
 const BAG_CATALOG = [
   {
     id: "bag-01",
@@ -44,14 +25,11 @@ const BAG_CATALOG = [
     category: "حقائب ظهر",
     price: 1250,
     rating: 4.9,
-    reviews: 128,
     badge: "الأكثر مبيعاً",
-    description:
-      "مقاومة للماء مع منفذ شحن USB وجيب مبطن للابتوب حتى 15.6 بوصة.",
-    icon: "fa-backpack",
-    gradient: "from-slate-800 to-blue-900",
-    accent: "text-amber-400",
-    imageUrl: "",
+    description: "مقاومة للماء مع منفذ شحن USB وجيب مبطن للابتوب حتى 15.6 بوصة.",
+    icon: "svg-backpack",
+    theme: "theme-slate",
+    imageUrl: "", // ضع رابط الصورة هنا
   },
   {
     id: "bag-02",
@@ -59,13 +37,10 @@ const BAG_CATALOG = [
     category: "حقائب يد",
     price: 1650,
     rating: 4.8,
-    reviews: 94,
     badge: "جديد 2025",
-    description:
-      "تصميم أنيق من الجلد الفاخر مع حزام كتف قابل للإزالة ومساحة داخلية واسعة.",
-    icon: "fa-bag-shopping",
-    gradient: "from-rose-900 to-amber-900",
-    accent: "text-rose-200",
+    description: "تصميم أنيق من الجلد الفاخر مع حزام كتف قابل للإزالة ومساحة داخلية واسعة.",
+    icon: "handbag",
+    theme: "theme-rose",
     imageUrl: "",
   },
   {
@@ -74,13 +49,10 @@ const BAG_CATALOG = [
     category: "حقائب سفر",
     price: 2890,
     rating: 4.9,
-    reviews: 76,
     badge: "ضمان 3 سنوات",
-    description:
-      "هيكل ABS مقاوم للصدمات مع 4 عجلات دوارة 360 درجة وقفل أمان رقمي.",
-    icon: "fa-suitcase-rolling",
-    gradient: "from-blue-900 to-cyan-800",
-    accent: "text-cyan-300",
+    description: "هيكل ABS مقاوم للصدمات مع 4 عجلات دوارة 360 درجة وقفل أمان رقمي.",
+    icon: "suitcase",
+    theme: "theme-blue",
     imageUrl: "",
   },
   {
@@ -89,13 +61,10 @@ const BAG_CATALOG = [
     category: "حقائب لابتوب",
     price: 1420,
     rating: 4.7,
-    reviews: 63,
     badge: "للمحترفين",
-    description:
-      "تصميم نحيف وأنيق يناسب الاجتماعات الرسمية مع حماية ثلاثية الطبقات للأجهزة.",
-    icon: "fa-briefcase",
-    gradient: "from-zinc-900 to-slate-700",
-    accent: "text-emerald-400",
+    description: "تصميم نحيف وأنيق يناسب الاجتماعات الرسمية مع حماية ثلاثية الطبقات للأجهزة.",
+    icon: "briefcase",
+    theme: "theme-zinc",
     imageUrl: "",
   },
   {
@@ -104,13 +73,10 @@ const BAG_CATALOG = [
     category: "حقائب كروس",
     price: 680,
     rating: 4.6,
-    reviews: 142,
     badge: "خصم خاص",
-    description:
-      "خفيفة الوزن ومثالية للتنقل اليومي والجامعة مع سحابات مخفية لحماية مقتنياتك.",
-    icon: "fa-vest-patches",
-    gradient: "from-emerald-900 to-teal-800",
-    accent: "text-emerald-300",
+    description: "خفيفة الوزن ومثالية للتنقل اليومي والجامعة مع سحابات مخفية لحماية مقتنياتك.",
+    icon: "crossbody",
+    theme: "theme-emerald",
     imageUrl: "",
   },
   {
@@ -119,13 +85,10 @@ const BAG_CATALOG = [
     category: "حقائب ظهر",
     price: 790,
     rating: 4.5,
-    reviews: 89,
     badge: "",
-    description:
-      "ألوان عصرية وبطانة ظهر مريحة للكتفين تناسب الدراسة والرحلات القصيرة.",
-    icon: "fa-backpack",
-    gradient: "from-indigo-900 to-purple-900",
-    accent: "text-purple-300",
+    description: "ألوان عصرية وبطانة ظهر مريحة للكتفين تناسب الدراسة والرحلات القصيرة.",
+    icon: "svg-backpack",
+    theme: "theme-indigo",
     imageUrl: "",
   },
   {
@@ -134,13 +97,10 @@ const BAG_CATALOG = [
     category: "حقائب سفر",
     price: 850,
     rating: 4.8,
-    reviews: 54,
     badge: "مقاومة للرطوبة",
     description: "مزودة بجيب منفصل للأحذية وجيب مقاوم للبلل للملابس الرياضية.",
-    icon: "fa-duffle-bag",
-    fallbackIcon: "fa-suitcase",
-    gradient: "from-orange-900 to-red-900",
-    accent: "text-orange-300",
+    icon: "suitcase",
+    theme: "theme-orange",
     imageUrl: "",
   },
   {
@@ -149,178 +109,64 @@ const BAG_CATALOG = [
     category: "حقائب يد",
     price: 920,
     rating: 4.9,
-    reviews: 110,
     badge: "إصدار محدود",
     description: "تفاصيل معدنية ذهبية راقية وتقسيم داخلي ذكي للبطاقات والهاتف.",
-    icon: "fa-wallet",
-    gradient: "from-amber-900 to-yellow-800",
-    accent: "text-amber-300",
+    icon: "wallet",
+    theme: "theme-amber",
     imageUrl: "",
   },
 ];
 
-// 3. Main Application Controller
+// =========================================================================
+// 3. MAIN APPLICATION CONTROLLER
+// =========================================================================
 class BagStoreApp {
   constructor() {
     this.products = [...BAG_CATALOG];
     this.selectedCategory = "الكل";
     this.searchQuery = "";
-    this.cart = []; // Array of { productId, quantity }
+    this.cart = [];
     this.orders = [];
-    this.currentUser = null; // Real logged-in user (non-anonymous)
-    this.authUser = null; // Firebase auth object (can be anonymous for session)
-    this.authMode = "login"; // 'login' or 'register'
-    this.unsubscribeCart = null;
-    this.unsubscribeOrders = null;
+    this.currentUser = null;
+    this.authMode = "login";
 
     this.init();
   }
 
-  async init() {
+  init() {
     this.renderCategories();
     this.renderProducts();
-    this.renderImageCustomizer();
-    this.updateCartUI();
 
-    if (auth) {
-      // Authenticate initially so Firestore works seamlessly
-      try {
-        if (
-          typeof __initial_auth_token !== "undefined" &&
-          __initial_auth_token
-        ) {
-          await signInWithCustomToken(auth, __initial_auth_token);
-        } else if (!auth.currentUser) {
-          await signInAnonymously(auth);
-        }
-      } catch (err) {
-        console.error("Initial auth error:", err);
-      }
-
-      // Listen for Auth State Changes
-      onAuthStateChanged(auth, async (user) => {
-        this.authUser = user;
-        if (user && !user.isAnonymous && user.email) {
-          // Registered/Logged in user with email
-          this.currentUser = {
-            uid: user.uid,
-            email: user.email,
-            name:
-              user.displayName ||
-              (user.email ? user.email.split("@")[0] : "مستخدم"),
-          };
-          this.updateAuthNavbar(true);
-          this.syncUserDataFromFirestore(user.uid);
-        } else {
-          // Guest / Custom Token / Logged out state
-          this.currentUser = null;
-          this.updateAuthNavbar(false);
-          if (user) {
-            this.syncUserDataFromFirestore(user.uid);
-          }
-        }
-      });
+    const savedUser = LocalDB.getSession();
+    if (savedUser) {
+      this.currentUser = savedUser;
+      this.updateAuthNavbar(true);
+      this.cart = LocalDB.getCart(savedUser.uid);
+      this.orders = LocalDB.getOrders(savedUser.uid);
+    } else {
+      this.updateAuthNavbar(false);
+      this.cart = LocalDB.getCart("guest");
     }
-  }
 
-  // =================================================================
-  // FIRESTORE REAL-TIME PERSISTENCE (RULE 1, 2, 3 COMPLIANT)
-  // =================================================================
-  syncUserDataFromFirestore(uid) {
-    if (!db || !uid) return;
-
-    // Cleanup previous listeners
-    if (this.unsubscribeCart) this.unsubscribeCart();
-    if (this.unsubscribeOrders) this.unsubscribeOrders();
-
-    // 1. Listen to User's Cart Document
-    const cartRef = doc(
-      db,
-      "artifacts",
-      appId,
-      "users",
-      uid,
-      "cart",
-      "current",
-    );
-    this.unsubscribeCart = onSnapshot(
-      cartRef,
-      (docSnap) => {
-        if (docSnap.exists()) {
-          const data = docSnap.data();
-          this.cart = Array.isArray(data.items) ? data.items : [];
-        } else {
-          this.cart = [];
-        }
-        this.updateCartUI();
-      },
-      (error) => {
-        console.error("Cart sync error:", error);
-      },
-    );
-
-    // 2. Listen to User's Orders Collection
-    const ordersCol = collection(
-      db,
-      "artifacts",
-      appId,
-      "users",
-      uid,
-      "orders",
-    );
-    this.unsubscribeOrders = onSnapshot(
-      ordersCol,
-      (snapshot) => {
-        const loadedOrders = [];
-        snapshot.forEach((doc) => {
-          loadedOrders.push({ docId: doc.id, ...doc.data() });
-        });
-        // Sort in JS memory (Rule 2: No orderBy in Firestore query)
-        loadedOrders.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-        this.orders = loadedOrders;
-      },
-      (error) => {
-        console.error("Orders sync error:", error);
-      },
-    );
-  }
-
-  async saveCartToFirestore() {
     this.updateCartUI();
-    if (!db || !this.authUser) return;
-    try {
-      const cartRef = doc(
-        db,
-        "artifacts",
-        appId,
-        "users",
-        this.authUser.uid,
-        "cart",
-        "current",
-      );
-      await setDoc(cartRef, {
-        items: this.cart,
-        updatedAt: Date.now(),
-      });
-    } catch (err) {
-      console.error("Error saving cart:", err);
-    }
+  }
+
+  saveCart() {
+    this.updateCartUI();
+    const uid = this.currentUser ? this.currentUser.uid : "guest";
+    LocalDB.saveCart(uid, this.cart);
   }
 
   // =================================================================
-  // AUTHENTICATION (LOGIN / REGISTRATION / LOGOUT)
+  // AUTHENTICATION
   // =================================================================
   openAuthModal(mode = "login") {
     this.switchAuthTab(mode);
-    const modal = document.getElementById("auth-modal");
-    modal.classList.remove("hidden");
-    modal.classList.add("flex");
+    document.getElementById("auth-modal").classList.remove("hidden");
   }
 
   closeAuthModal() {
-    const modal = document.getElementById("auth-modal");
-    modal.classList.add("hidden");
-    modal.classList.remove("flex");
+    document.getElementById("auth-modal").classList.add("hidden");
     document.getElementById("auth-error-box").classList.add("hidden");
   }
 
@@ -342,129 +188,107 @@ class BagStoreApp {
       title.textContent = "إنشاء حساب جديد";
       subtitle.textContent = "سجل حسابك لحفظ سلة المشتريات وفواتيرك";
       submitBtn.innerHTML = "<span>إنشاء الحساب والمتابعة</span>";
-      tabRegister.className =
-        "py-2 rounded-lg text-sm font-bold bg-white text-slate-900 shadow-sm transition";
-      tabLogin.className =
-        "py-2 rounded-lg text-sm font-bold text-slate-600 hover:text-slate-900 transition";
+      tabRegister.classList.add("active");
+      tabLogin.classList.remove("active");
     } else {
       nameGroup.classList.add("hidden");
       nameInput.required = false;
       title.textContent = "تسجيل الدخول";
       subtitle.textContent = "أدخل بريدك الإلكتروني وكلمة المرور";
       submitBtn.innerHTML = "<span>تسجيل الدخول</span>";
-      tabLogin.className =
-        "py-2 rounded-lg text-sm font-bold bg-white text-slate-900 shadow-sm transition";
-      tabRegister.className =
-        "py-2 rounded-lg text-sm font-bold text-slate-600 hover:text-slate-900 transition";
+      tabLogin.classList.add("active");
+      tabRegister.classList.remove("active");
     }
   }
 
-  async handleAuthSubmit(e) {
+  handleAuthSubmit(e) {
     e.preventDefault();
     const email = document.getElementById("auth-email").value.trim();
     const password = document.getElementById("auth-password").value;
     const name = document.getElementById("auth-name").value.trim();
     const errorBox = document.getElementById("auth-error-box");
-    const submitBtn = document.getElementById("auth-submit-btn");
 
     errorBox.classList.add("hidden");
-    submitBtn.disabled = true;
-    submitBtn.innerHTML =
-      '<i class="fa-solid fa-spinner fa-spin"></i> <span>جاري المعالجة...</span>';
-
-    // Keep current guest cart items to merge after login
     const guestCartBackup = [...this.cart];
 
     try {
+      const users = LocalDB.getUsers();
+
       if (this.authMode === "register") {
-        if (!name) throw new Error("يرجى إدخال الاسم الكامل");
-        const userCred = await createUserWithEmailAndPassword(
-          auth,
+        if (!name) throw new Error("يرجى إدخال الاسم الكامل.");
+        if (password.length < 6) throw new Error("كلمة المرور يجب أن تكون 6 أحرف على الأقل.");
+
+        if (users.some((u) => u.email.toLowerCase() === email.toLowerCase())) {
+          throw new Error("هذا البريد الإلكتروني مسجل بالفعل.");
+        }
+
+        const newUser = {
+          uid: "user-" + Date.now(),
+          name,
           email,
           password,
-        );
-        await updateProfile(userCred.user, { displayName: name });
+          createdAt: Date.now(),
+        };
 
-        // Save User Profile in Firestore
-        if (db) {
-          await setDoc(
-            doc(
-              db,
-              "artifacts",
-              appId,
-              "users",
-              userCred.user.uid,
-              "profile",
-              "info",
-            ),
-            {
-              name: name,
-              email: email,
-              createdAt: Date.now(),
-            },
-          );
+        users.push(newUser);
+        LocalDB.saveUsers(users);
+
+        const sessionUser = { uid: newUser.uid, name: newUser.name, email: newUser.email };
+        LocalDB.setSession(sessionUser);
+        this.currentUser = sessionUser;
+
+        if (guestCartBackup.length > 0) {
+          LocalDB.saveCart(newUser.uid, guestCartBackup);
+          LocalDB.saveCart("guest", []);
         }
 
-        // Merge guest cart if not empty
-        if (guestCartBackup.length > 0 && db) {
-          await setDoc(
-            doc(
-              db,
-              "artifacts",
-              appId,
-              "users",
-              userCred.user.uid,
-              "cart",
-              "current",
-            ),
-            {
-              items: guestCartBackup,
-              updatedAt: Date.now(),
-            },
-          );
-        }
-
+        this.cart = LocalDB.getCart(newUser.uid);
+        this.orders = LocalDB.getOrders(newUser.uid);
+        this.updateAuthNavbar(true);
+        this.updateCartUI();
         this.showToast(`أهلاً بك يا ${name}! تم إنشاء حسابك بنجاح.`, "success");
       } else {
-        await signInWithEmailAndPassword(auth, email, password);
-        this.showToast("تم تسجيل الدخول بنجاح!", "success");
+        const foundUser = users.find(
+          (u) => u.email.toLowerCase() === email.toLowerCase() && u.password === password
+        );
+
+        if (!foundUser) {
+          throw new Error("البريد الإلكتروني أو كلمة المرور غير صحيحة.");
+        }
+
+        const sessionUser = { uid: foundUser.uid, name: foundUser.name, email: foundUser.email };
+        LocalDB.setSession(sessionUser);
+        this.currentUser = sessionUser;
+
+        const existingCart = LocalDB.getCart(foundUser.uid);
+        if (guestCartBackup.length > 0 && existingCart.length === 0) {
+          LocalDB.saveCart(foundUser.uid, guestCartBackup);
+          LocalDB.saveCart("guest", []);
+        }
+
+        this.cart = LocalDB.getCart(foundUser.uid);
+        this.orders = LocalDB.getOrders(foundUser.uid);
+        this.updateAuthNavbar(true);
+        this.updateCartUI();
+        this.showToast(`مرحباً بعودتك يا ${foundUser.name}!`, "success");
       }
 
       document.getElementById("auth-form").reset();
       this.closeAuthModal();
     } catch (err) {
-      let msg = "حدث خطأ أثناء المصادقة. تأكد من البيانات.";
-      if (err.code === "auth/email-already-in-use")
-        msg = "هذا البريد الإلكتروني مسجل بالفعل.";
-      else if (
-        err.code === "auth/invalid-credential" ||
-        err.code === "auth/wrong-password" ||
-        err.code === "auth/user-not-found"
-      )
-        msg = "البريد الإلكتروني أو كلمة المرور غير صحيحة.";
-      else if (err.code === "auth/weak-password")
-        msg = "كلمة المرور ضعيفة جداً (6 أحرف على الأقل).";
-      else if (err.message) msg = err.message;
-
-      errorBox.textContent = msg;
+      errorBox.textContent = err.message || "حدث خطأ أثناء المصادقة.";
       errorBox.classList.remove("hidden");
-    } finally {
-      submitBtn.disabled = false;
-      this.switchAuthTab(this.authMode);
     }
   }
 
-  async logout() {
-    try {
-      await signOut(auth);
-      await signInAnonymously(auth);
-      this.cart = [];
-      this.orders = [];
-      this.updateCartUI();
-      this.showToast("تم تسجيل الخروج بنجاح", "info");
-    } catch (err) {
-      console.error("Logout error:", err);
-    }
+  logout() {
+    LocalDB.setSession(null);
+    this.currentUser = null;
+    this.cart = LocalDB.getCart("guest");
+    this.orders = [];
+    this.updateAuthNavbar(false);
+    this.updateCartUI();
+    this.showToast("تم تسجيل الخروج بنجاح", "info");
   }
 
   updateAuthNavbar(isLoggedIn) {
@@ -475,49 +299,27 @@ class BagStoreApp {
     if (isLoggedIn && this.currentUser) {
       loggedOutDiv.classList.add("hidden");
       loggedInDiv.classList.remove("hidden");
-      loggedInDiv.classList.add("flex");
       ordersBtn.classList.remove("hidden");
-      ordersBtn.classList.add("flex");
 
-      document.getElementById("nav-user-name").textContent =
-        this.currentUser.name;
-      document.getElementById("user-avatar-initial").textContent =
-        this.currentUser.name.charAt(0).toUpperCase();
+      document.getElementById("nav-user-name").textContent = this.currentUser.name;
+      document.getElementById("user-avatar-initial").textContent = this.currentUser.name.charAt(0).toUpperCase();
     } else {
       loggedOutDiv.classList.remove("hidden");
       loggedInDiv.classList.add("hidden");
-      loggedInDiv.classList.remove("flex");
       ordersBtn.classList.add("hidden");
-      ordersBtn.classList.remove("flex");
     }
   }
 
   // =================================================================
-  // HOME PAGE CATALOG, FILTERING & SEARCH
+  // CATALOG & SEARCH
   // =================================================================
   renderCategories() {
-    const categories = [
-      "الكل",
-      "حقائب ظهر",
-      "حقائب يد",
-      "حقائب لابتوب",
-      "حقائب سفر",
-      "حقائب كروس",
-    ];
+    const categories = ["الكل", "حقائب ظهر", "حقائب يد", "حقائب لابتوب", "حقائب سفر", "حقائب كروس"];
     const container = document.getElementById("category-filters");
     container.innerHTML = categories
       .map((cat) => {
-        const isActive = this.selectedCategory === cat;
-        return `
-    <button onclick="app.selectCategory('${cat}')" 
-        class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition ${
-          isActive
-            ? "bg-slate-900 text-white shadow-sm"
-            : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-100"
-        }">
-        ${cat}
-    </button>
-`;
+        const activeClass = this.selectedCategory === cat ? "active" : "";
+        return `<button onclick="app.selectCategory('${cat}')" class="cat-btn ${activeClass}">${cat}</button>`;
       })
       .join("");
   }
@@ -530,19 +332,45 @@ class BagStoreApp {
 
   handleSearch(query) {
     this.searchQuery = query.trim().toLowerCase();
-    // Keep both desktop and mobile inputs synced
-    document.getElementById("desktop-search").value = query;
-    document.getElementById("mobile-search").value = query;
     this.renderProducts();
   }
 
   resetFilters() {
     this.selectedCategory = "الكل";
     this.searchQuery = "";
-    document.getElementById("desktop-search").value = "";
-    document.getElementById("mobile-search").value = "";
+    const searchInput = document.getElementById("desktop-search");
+    if (searchInput) searchInput.value = "";
     this.renderCategories();
     this.renderProducts();
+  }
+
+  getIconHTML(iconName, isCard = true) {
+    const size = isCard ? "3.5rem" : "1.4rem";
+    const margin = isCard ? "margin-bottom: 0.6rem;" : "";
+    const style = `width: ${size}; height: ${size}; ${margin}`;
+
+    const icons = {
+      "svg-backpack": `<svg style="${style}" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M9 5a3 3 0 0 1 6 0v1h1a4 4 0 0 1 4 4v9a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3v-9a4 4 0 0 1 4-4h1V5zm2 0v1h2V5a1 1 0 1 0-2 0zm-3 8v5h8v-5H8zm2 2h4v1h-4v-1z"/>
+        </svg>`,
+      handbag: `<svg style="${style}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>
+        </svg>`,
+      suitcase: `<svg style="${style}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect width="14" height="16" x="5" y="4" rx="2"/><path d="M9 4V2h6v2"/><circle cx="8" cy="21" r="1"/><circle cx="16" cy="21" r="1"/>
+        </svg>`,
+      briefcase: `<svg style="${style}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect width="20" height="14" x="2" y="7" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>
+        </svg>`,
+      crossbody: `<svg style="${style}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 10h16v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-9Z"/><path d="M4 10 19 3"/><path d="M9 14h6"/>
+        </svg>`,
+      wallet: `<svg style="${style}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>
+        </svg>`,
+    };
+
+    return icons[iconName] || icons.handbag;
   }
 
   renderProducts() {
@@ -550,9 +378,7 @@ class BagStoreApp {
     const emptyState = document.getElementById("empty-search-state");
 
     const filtered = this.products.filter((p) => {
-      const matchCategory =
-        this.selectedCategory === "الكل" ||
-        p.category === this.selectedCategory;
+      const matchCategory = this.selectedCategory === "الكل" || p.category === this.selectedCategory;
       const matchSearch =
         !this.searchQuery ||
         p.name.toLowerCase().includes(this.searchQuery) ||
@@ -571,83 +397,66 @@ class BagStoreApp {
     grid.innerHTML = filtered
       .map((product) => {
         const visualContent = product.imageUrl
-          ? `<img src="${product.imageUrl}" alt="${product.name}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
-        <div class="hidden w-full h-full bg-gradient-to-br ${product.gradient} items-center justify-center">
-            <i class="fa-solid ${product.fallbackIcon || product.icon} text-6xl ${product.accent}"></i>
-        </div>`
-          : `<div class="w-full h-full bg-gradient-to-br ${product.gradient} flex flex-col items-center justify-center relative overflow-hidden">
-            <div class="absolute -right-6 -bottom-6 w-28 h-28 rounded-full bg-white/5"></div>
-            <div class="absolute -left-6 -top-6 w-24 h-24 rounded-full bg-white/5"></div>
-            <i class="fa-solid ${product.fallbackIcon || product.icon} text-6xl ${product.accent} group-hover:scale-110 transition duration-300 drop-shadow-lg"></i>
-            <span class="text-[11px] text-white/70 font-semibold mt-3 tracking-wide">${product.category}</span>
-        </div>`;
+          ? `<img src="${product.imageUrl}" alt="${product.name}">`
+          : `<div class="product-icon-bg ${product.theme}">
+                 ${this.getIconHTML(product.icon, true)}
+                 <span>${product.category}</span>
+             </div>`;
 
         return `
-    <div class="bg-white rounded-3xl border border-slate-200/80 overflow-hidden shadow-sm hover:shadow-xl transition duration-300 flex flex-col group">
-        <!-- Visual Banner -->
-        <div class="h-52 relative overflow-hidden">
-            ${visualContent}
-            ${
-              product.badge
-                ? `
-                <span class="absolute top-3 right-3 bg-amber-500 text-slate-950 text-[11px] font-extrabold px-3 py-1 rounded-full shadow">
-                    ${product.badge}
-                </span>
-            `
-                : ""
-            }
-            <span class="absolute bottom-3 left-3 bg-slate-900/75 backdrop-blur-sm text-white text-xs font-bold px-2.5 py-1 rounded-lg flex items-center gap-1">
-                <i class="fa-solid fa-star text-amber-400 text-[11px]"></i>
-                <span>${product.rating}</span>
-            </span>
-        </div>
+          <article class="product-card">
+              <div class="product-banner">
+                  ${visualContent}
+                  ${product.badge ? `<span class="product-badge">${product.badge}</span>` : ""}
+                  <span class="product-rating">
+                      <svg class="text-amber" viewBox="0 0 24 24" fill="currentColor" width="14" height="14">
+                          <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                      </svg>
+                      <span>${product.rating}</span>
+                  </span>
+              </div>
 
-        <!-- Card Body -->
-        <div class="p-5 flex-1 flex flex-col justify-between">
-            <div>
-                <span class="text-[11px] font-bold text-blue-600 bg-blue-50 px-2.5 py-0.5 rounded-md">${product.category}</span>
-                <h4 class="text-base font-extrabold text-slate-900 mt-2 line-clamp-1">${product.name}</h4>
-                <p class="text-xs text-slate-500 mt-1.5 leading-relaxed line-clamp-2">${product.description}</p>
-            </div>
+              <div class="product-body">
+                  <div>
+                      <span class="product-cat">${product.category}</span>
+                      <h4>${product.name}</h4>
+                      <p>${product.description}</p>
+                  </div>
 
-            <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between gap-2">
-                <div>
-                    <span class="text-[11px] text-slate-400 block">السعر</span>
-                    <span class="text-lg font-extrabold text-slate-900">${product.price.toLocaleString()} <small class="text-xs font-bold text-slate-500">ج.م</small></span>
-                </div>
-                <button onclick="app.addToCart('${product.id}')" 
-                    class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-blue-600 text-white font-bold text-xs flex items-center gap-2 shadow-sm transition active:scale-95">
-                    <i class="fa-solid fa-cart-plus"></i>
-                    <span>أضف للسلة</span>
-                </button>
-            </div>
-        </div>
-    </div>
-`;
+                  <div class="product-footer">
+                      <div class="product-price">
+                          <span>السعر</span>
+                          <strong>${product.price.toLocaleString()} <small>ج.م</small></strong>
+                      </div>
+                      <button onclick="app.addToCart('${product.id}')" class="btn btn-primary">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18">
+                              <circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/><path d="M12 7v4"/><path d="M10 9h4"/>
+                          </svg>
+                          <span>أضف للسلة</span>
+                      </button>
+                  </div>
+              </div>
+          </article>
+        `;
       })
       .join("");
   }
 
   // =================================================================
-  // SHOPPING CART MANAGEMENT
+  // SHOPPING CART
   // =================================================================
   toggleCart(open) {
     const drawer = document.getElementById("cart-drawer");
-    if (open) {
-      drawer.classList.remove("hidden");
-    } else {
-      drawer.classList.add("hidden");
-    }
+    if (open) drawer.classList.remove("hidden");
+    else drawer.classList.add("hidden");
   }
 
   addToCart(productId) {
     const existing = this.cart.find((item) => item.productId === productId);
-    if (existing) {
-      existing.quantity += 1;
-    } else {
-      this.cart.push({ productId, quantity: 1 });
-    }
-    this.saveCartToFirestore();
+    if (existing) existing.quantity += 1;
+    else this.cart.push({ productId, quantity: 1 });
+
+    this.saveCart();
     const prod = this.products.find((p) => p.id === productId);
     this.showToast(`تمت إضافة "${prod.name}" إلى السلة`, "success");
   }
@@ -657,15 +466,13 @@ class BagStoreApp {
     if (index === -1) return;
 
     this.cart[index].quantity += delta;
-    if (this.cart[index].quantity <= 0) {
-      this.cart.splice(index, 1);
-    }
-    this.saveCartToFirestore();
+    if (this.cart[index].quantity <= 0) this.cart.splice(index, 1);
+    this.saveCart();
   }
 
   removeFromCart(productId) {
     this.cart = this.cart.filter((item) => item.productId !== productId);
-    this.saveCartToFirestore();
+    this.saveCart();
     this.showToast("تم حذف المنتج من السلة", "info");
   }
 
@@ -673,9 +480,7 @@ class BagStoreApp {
     let subtotal = 0;
     this.cart.forEach((item) => {
       const product = this.products.find((p) => p.id === item.productId);
-      if (product) {
-        subtotal += product.price * item.quantity;
-      }
+      if (product) subtotal += product.price * item.quantity;
     });
     const tax = Math.round(subtotal * 0.14);
     const shipping = subtotal > 0 ? 50 : 0;
@@ -693,14 +498,14 @@ class BagStoreApp {
 
     if (this.cart.length === 0) {
       container.innerHTML = `
-    <div class="text-center py-16">
-        <div class="w-16 h-16 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-4 text-2xl">
-            <i class="fa-solid fa-cart-arrow-down"></i>
+        <div class="empty-state">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="48" height="48">
+                <circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/>
+            </svg>
+            <h4>سلة المشتريات فارغة</h4>
+            <p>تصفح تشكيلة الحقائب وأضف ما يعجبك</p>
         </div>
-        <h4 class="font-bold text-slate-800">سلة المشتريات فارغة</h4>
-        <p class="text-xs text-slate-500 mt-1">تصفح تشكيلة الحقائب وأضف ما يعجبك</p>
-    </div>
-`;
+      `;
       footer.classList.add("hidden");
       return;
     }
@@ -711,94 +516,72 @@ class BagStoreApp {
         const product = this.products.find((p) => p.id === item.productId);
         if (!product) return "";
         return `
-    <div class="flex items-center gap-3.5 bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm">
-        <div class="w-14 h-14 rounded-xl bg-gradient-to-br ${product.gradient} flex items-center justify-center shrink-0">
-            <i class="fa-solid ${product.fallbackIcon || product.icon} text-xl ${product.accent}"></i>
-        </div>
-        <div class="flex-1 min-w-0">
-            <h5 class="text-sm font-bold text-slate-900 truncate">${product.name}</h5>
-            <p class="text-xs font-extrabold text-blue-600 mt-0.5">${(product.price * item.quantity).toLocaleString()} ج.م</p>
-            
-            <div class="flex items-center gap-2 mt-2">
-                <button onclick="app.updateQuantity('${product.id}', -1)" class="w-6 h-6 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs flex items-center justify-center">-</button>
-                <span class="text-xs font-extrabold w-5 text-center">${item.quantity}</span>
-                <button onclick="app.updateQuantity('${product.id}', 1)" class="w-6 h-6 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs flex items-center justify-center">+</button>
-            </div>
-        </div>
-        <button onclick="app.removeFromCart('${product.id}')" class="p-2 text-slate-400 hover:text-red-600 transition">
-            <i class="fa-solid fa-trash-can text-sm"></i>
-        </button>
-    </div>
-`;
+          <div class="cart-item">
+              <div class="cart-item-icon ${product.theme}">
+                  ${this.getIconHTML(product.icon, false)}
+              </div>
+              <div class="cart-item-info">
+                  <h5>${product.name}</h5>
+                  <span class="cart-item-price">${(product.price * item.quantity).toLocaleString()} ج.م</span>
+                  <div class="qty-controls">
+                      <button onclick="app.updateQuantity('${product.id}', -1)">-</button>
+                      <span>${item.quantity}</span>
+                      <button onclick="app.updateQuantity('${product.id}', 1)">+</button>
+                  </div>
+              </div>
+              <button onclick="app.removeFromCart('${product.id}')" class="btn-icon-danger">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18">
+                      <path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
+                  </svg>
+              </button>
+          </div>
+        `;
       })
       .join("");
 
     const { subtotal, tax, shipping, total } = this.calculateTotals();
-    document.getElementById("cart-subtotal").textContent =
-      `${subtotal.toLocaleString()} ج.م`;
-    document.getElementById("cart-tax").textContent =
-      `${tax.toLocaleString()} ج.م`;
-    document.getElementById("cart-shipping").textContent =
-      `${shipping.toLocaleString()} ج.م`;
-    document.getElementById("cart-total").textContent =
-      `${total.toLocaleString()} ج.م`;
+    document.getElementById("cart-subtotal").textContent = `${subtotal.toLocaleString()} ج.م`;
+    document.getElementById("cart-tax").textContent = `${tax.toLocaleString()} ج.م`;
+    document.getElementById("cart-shipping").textContent = `${shipping.toLocaleString()} ج.م`;
+    document.getElementById("cart-total").textContent = `${total.toLocaleString()} ج.م`;
   }
 
   // =================================================================
-  // BILLING, CHECKOUT & RECEIPT GENERATION
+  // CHECKOUT & RECEIPTS
   // =================================================================
   openCheckoutModal() {
     if (this.cart.length === 0) return;
 
-    // Enforce Login before Checkout (Best practice for Software Engineering specs)
     if (!this.currentUser) {
       this.toggleCart(false);
-      this.showToast(
-        "يرجى تسجيل الدخول أو إنشاء حساب لإتمام الطلب وإصدار الفاتورة",
-        "info",
-      );
+      this.showToast("يرجى تسجيل الدخول أو إنشاء حساب لإتمام الطلب وإصدار الفاتورة", "info");
       this.openAuthModal("login");
       return;
     }
 
     this.toggleCart(false);
     const { total } = this.calculateTotals();
-    document.getElementById("checkout-name").value =
-      this.currentUser.name || "";
-    document.getElementById("checkout-final-amount").textContent =
-      `${total.toLocaleString()} ج.م`;
-
-    const modal = document.getElementById("checkout-modal");
-    modal.classList.remove("hidden");
-    modal.classList.add("flex");
+    document.getElementById("checkout-name").value = this.currentUser.name || "";
+    document.getElementById("checkout-final-amount").textContent = `${total.toLocaleString()} ج.م`;
+    document.getElementById("checkout-modal").classList.remove("hidden");
   }
 
   closeCheckoutModal() {
-    const modal = document.getElementById("checkout-modal");
-    modal.classList.add("hidden");
-    modal.classList.remove("flex");
+    document.getElementById("checkout-modal").classList.add("hidden");
   }
 
-  async processOrder(e) {
+  processOrder(e) {
     e.preventDefault();
     if (this.cart.length === 0) return;
-
-    const btn = document.getElementById("confirm-order-btn");
-    btn.disabled = true;
-    btn.innerHTML =
-      '<i class="fa-solid fa-spinner fa-spin"></i> <span>جاري إصدار الفاتورة...</span>';
 
     const customerName = document.getElementById("checkout-name").value.trim();
     const phone = document.getElementById("checkout-phone").value.trim();
     const city = document.getElementById("checkout-city").value;
     const address = document.getElementById("checkout-address").value.trim();
-    const paymentMethod = document.querySelector(
-      'input[name="paymentMethod"]:checked',
-    ).value;
+    const paymentMethod = document.querySelector('input[name="paymentMethod"]:checked').value;
 
     const { subtotal, tax, shipping, total } = this.calculateTotals();
 
-    // Build detailed itemized list
     const orderItems = this.cart.map((item) => {
       const p = this.products.find((prod) => prod.id === item.productId);
       return {
@@ -811,8 +594,7 @@ class BagStoreApp {
     });
 
     const orderId = "ORD-" + Math.floor(100000 + Math.random() * 900000);
-    const now = new Date();
-    const formattedDate = now.toLocaleDateString("ar-EG", {
+    const formattedDate = new Date().toLocaleDateString("ar-EG", {
       year: "numeric",
       month: "long",
       day: "numeric",
@@ -823,9 +605,6 @@ class BagStoreApp {
     const orderRecord = {
       orderId,
       customerName,
-      customerEmail: this.currentUser
-        ? this.currentUser.email
-        : "guest@store.com",
       phone,
       fullAddress: `${city} - ${address}`,
       paymentMethod,
@@ -835,127 +614,90 @@ class BagStoreApp {
       shipping,
       total,
       dateString: formattedDate,
-      createdAt: Date.now(),
     };
 
-    try {
-      // Save Order Receipt to Firestore
-      if (db && this.authUser) {
-        const ordersCol = collection(
-          db,
-          "artifacts",
-          appId,
-          "users",
-          this.authUser.uid,
-          "orders",
-        );
-        await addDoc(ordersCol, orderRecord);
-      }
+    const uid = this.currentUser ? this.currentUser.uid : "guest";
+    const existingOrders = LocalDB.getOrders(uid);
+    existingOrders.unshift(orderRecord);
+    LocalDB.saveOrders(uid, existingOrders);
+    this.orders = existingOrders;
 
-      // Clear Shopping Cart
-      this.cart = [];
-      await this.saveCartToFirestore();
+    this.cart = [];
+    this.saveCart();
 
-      this.closeCheckoutModal();
-      document.getElementById("checkout-form").reset();
-
-      // Display Official Receipt
-      this.showReceipt(orderRecord);
-      this.showToast("تم تأكيد الطلب وإصدار الإيصال بنجاح!", "success");
-    } catch (err) {
-      console.error("Order processing error:", err);
-      this.showToast("حدث خطأ أثناء حفظ الفاتورة، حاول مرة أخرى.", "error");
-    } finally {
-      btn.disabled = false;
-      btn.innerHTML =
-        '<i class="fa-solid fa-file-invoice-dollar"></i> <span>تأكيد الطلب وإصدار الإيصال</span>';
-    }
+    this.closeCheckoutModal();
+    document.getElementById("checkout-form").reset();
+    this.showReceipt(orderRecord);
+    this.showToast("تم تأكيد الطلب وإصدار الإيصال بنجاح!", "success");
   }
 
   showReceipt(order) {
     document.getElementById("receipt-id").textContent = `#${order.orderId}`;
     document.getElementById("receipt-date").textContent = order.dateString;
-    document.getElementById("receipt-customer-name").textContent =
-      order.customerName;
+    document.getElementById("receipt-customer-name").textContent = order.customerName;
     document.getElementById("receipt-customer-phone").textContent = order.phone;
-    document.getElementById("receipt-customer-address").textContent =
-      order.fullAddress;
-    document.getElementById("receipt-payment-method").textContent =
-      order.paymentMethod;
+    document.getElementById("receipt-customer-address").textContent = order.fullAddress;
+    document.getElementById("receipt-payment-method").textContent = order.paymentMethod;
 
-    const tbody = document.getElementById("receipt-items-list");
-    tbody.innerHTML = order.items
+    document.getElementById("receipt-items-list").innerHTML = order.items
       .map(
         (item) => `
-<tr>
-    <td class="py-2.5 font-bold text-slate-800">${item.name}</td>
-    <td class="py-2.5 text-center font-semibold text-slate-600">${item.quantity}</td>
-    <td class="py-2.5 text-left font-bold text-slate-900">${item.lineTotal.toLocaleString()} ج.م</td>
-</tr>
-`,
+          <tr>
+              <td><strong>${item.name}</strong></td>
+              <td>${item.quantity}</td>
+              <td><strong>${item.lineTotal.toLocaleString()} ج.م</strong></td>
+          </tr>
+        `
       )
       .join("");
 
-    document.getElementById("receipt-subtotal").textContent =
-      `${order.subtotal.toLocaleString()} ج.م`;
-    document.getElementById("receipt-tax").textContent =
-      `${order.tax.toLocaleString()} ج.م`;
-    document.getElementById("receipt-shipping").textContent =
-      `${order.shipping.toLocaleString()} ج.م`;
-    document.getElementById("receipt-total").textContent =
-      `${order.total.toLocaleString()} ج.م`;
+    document.getElementById("receipt-subtotal").textContent = `${order.subtotal.toLocaleString()} ج.م`;
+    document.getElementById("receipt-tax").textContent = `${order.tax.toLocaleString()} ج.م`;
+    document.getElementById("receipt-shipping").textContent = `${order.shipping.toLocaleString()} ج.م`;
+    document.getElementById("receipt-total").textContent = `${order.total.toLocaleString()} ج.م`;
 
-    const modal = document.getElementById("receipt-modal");
-    modal.classList.remove("hidden");
-    modal.classList.add("flex");
+    document.getElementById("receipt-modal").classList.remove("hidden");
   }
 
   closeReceiptModal() {
-    const modal = document.getElementById("receipt-modal");
-    modal.classList.add("hidden");
-    modal.classList.remove("flex");
+    document.getElementById("receipt-modal").classList.add("hidden");
   }
 
   // =================================================================
-  // ORDER HISTORY MODAL
+  // ORDER HISTORY
   // =================================================================
   openOrdersModal() {
     const list = document.getElementById("orders-history-list");
     if (this.orders.length === 0) {
       list.innerHTML = `
-    <div class="text-center py-12 bg-slate-50 rounded-2xl border border-slate-200">
-        <i class="fa-solid fa-receipt text-4xl text-slate-300 mb-3"></i>
-        <p class="font-bold text-slate-700">لا توجد فواتير سابقة حتى الآن</p>
-        <p class="text-xs text-slate-500 mt-1">عند إتمام أول عملية شراء ستظهر فاتورتك هنا</p>
-    </div>
-`;
+        <div class="empty-state">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="48" height="48">
+                <path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 17.5v-11"/>
+            </svg>
+            <h4>لا توجد فواتير سابقة حتى الآن</h4>
+            <p>عند إتمام أول عملية شراء ستظهر فاتورتك هنا</p>
+        </div>
+      `;
     } else {
       list.innerHTML = this.orders
         .map(
           (ord, idx) => `
-    <div class="p-4 rounded-2xl border border-slate-200 hover:border-blue-300 bg-slate-50/50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
-            <div class="flex items-center gap-2">
-                <span class="font-mono font-extrabold text-sm text-blue-700">#${ord.orderId}</span>
-                <span class="text-[11px] bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full font-bold">مكتمل</span>
+            <div class="order-card">
+                <div>
+                    <span class="badge-success">مكتمل</span>
+                    <strong style="margin-right: 8px; font-family: monospace;">#${ord.orderId}</strong>
+                    <p style="font-size: 0.75rem; color: #64748b; margin-top: 4px;">${ord.dateString} • ${ord.items.length} منتجات</p>
+                </div>
+                <div style="display: flex; align-items: center; gap: 12px;">
+                    <strong>${ord.total.toLocaleString()} ج.م</strong>
+                    <button onclick="app.viewPastOrder(${idx})" class="btn btn-outline">عرض الإيصال</button>
+                </div>
             </div>
-            <p class="text-xs text-slate-500 mt-1">${ord.dateString} • ${ord.items.length} منتجات</p>
-        </div>
-        <div class="flex items-center justify-between sm:justify-end gap-4">
-            <span class="font-extrabold text-slate-900">${ord.total.toLocaleString()} ج.م</span>
-            <button onclick='app.viewPastOrder(${idx})' class="px-3.5 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-xs font-bold text-slate-800 transition">
-                عرض الإيصال
-            </button>
-        </div>
-    </div>
-`,
+          `
         )
         .join("");
     }
-
-    const modal = document.getElementById("orders-modal");
-    modal.classList.remove("hidden");
-    modal.classList.add("flex");
+    document.getElementById("orders-modal").classList.remove("hidden");
   }
 
   viewPastOrder(index) {
@@ -967,86 +709,31 @@ class BagStoreApp {
   }
 
   closeOrdersModal() {
-    const modal = document.getElementById("orders-modal");
-    modal.classList.add("hidden");
-    modal.classList.remove("flex");
+    document.getElementById("orders-modal").classList.add("hidden");
   }
 
-  // =================================================================
-  // OPTIONAL IMAGE URL CUSTOMIZER (FOR UNSPLASH / PEXELS LINKS)
-  // =================================================================
-  openImageHelperModal() {
-    const modal = document.getElementById("image-helper-modal");
-    modal.classList.remove("hidden");
-    modal.classList.add("flex");
-  }
-
-  closeImageHelperModal() {
-    const modal = document.getElementById("image-helper-modal");
-    modal.classList.add("hidden");
-    modal.classList.remove("flex");
-  }
-
-  renderImageCustomizer() {
-    const container = document.getElementById("image-customizer-list");
-    container.innerHTML = this.products
-      .map(
-        (p, idx) => `
-<div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
-    <label class="block text-xs font-bold text-slate-800 mb-1">${p.name}</label>
-    <input type="url" value="${p.imageUrl}" oninput="app.updateProductImage(${idx}, this.value)"
-        placeholder="https://images.unsplash.com/..." dir="ltr"
-        class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white focus:outline-none focus:border-blue-600">
-</div>
-`,
-      )
-      .join("");
-  }
-
-  updateProductImage(index, url) {
-    this.products[index].imageUrl = url.trim();
-    this.renderProducts();
-  }
-
-  // =================================================================
-  // UI HELPERS & TOAST NOTIFICATIONS
-  // =================================================================
   navigate(section) {
-    if (section === "home") {
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
+    if (section === "home") window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   showToast(message, type = "info") {
     const container = document.getElementById("toast-container");
     const toast = document.createElement("div");
-
-    const styles = {
-      success: "bg-slate-900 text-white border-emerald-500",
-      error: "bg-red-600 text-white border-red-800",
-      info: "bg-slate-800 text-white border-blue-500",
-    };
-
     const icons = {
-      success: "fa-circle-check text-emerald-400",
-      error: "fa-circle-exclamation text-white",
-      info: "fa-circle-info text-blue-400",
+      success: `<svg class="text-emerald" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20" style="flex-shrink:0"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>`,
+      error: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20" style="flex-shrink:0"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>`,
+      info: `<svg class="text-blue" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20" style="flex-shrink:0"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>`,
     };
 
-    toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-2xl shadow-xl border-r-4 text-xs sm:text-sm font-bold transition-all duration-300 ${styles[type] || styles.info}`;
-    toast.innerHTML = `
-<i class="fa-solid ${icons[type] || icons.info} text-base"></i>
-<span class="flex-1">${message}</span>
-`;
-
+    toast.className = `toast ${type}`;
+    toast.innerHTML = `${icons[type] || icons.info}<span>${message}</span>`;
     container.appendChild(toast);
+
     setTimeout(() => {
       toast.style.opacity = "0";
-      toast.style.transform = "translateY(10px)";
       setTimeout(() => toast.remove(), 300);
-    }, 3200);
+    }, 3000);
   }
 }
 
-// Expose app instance globally for inline event handlers
 window.app = new BagStoreApp();

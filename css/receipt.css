@@ -1,0 +1,123 @@
+/* =========================================================================
+الفاتورة وسجل الطلبات والطباعة (Receipt, Orders & Print)
+========================================================================= */
+.receipt-paper {
+padding: 2rem;
+background: #fff;
+}
+
+.receipt-top {
+display: flex;
+justify-content: space-between;
+border-bottom: 2px dashed var(--border-color);
+padding-bottom: 1.25rem;
+}
+
+.receipt-logo {
+display: flex;
+align-items: center;
+gap: 0.5rem;
+}
+
+.receipt-meta { text-align: left; }
+.badge-success {
+background: #d1fae5;
+color: #065f46;
+font-size: 0.75rem;
+font-weight: 800;
+padding: 0.25rem 0.75rem;
+border-radius: 99px;
+}
+.receipt-meta p { font-family: monospace; font-size: 0.8rem; margin-top: 0.4rem; }
+
+.receipt-customer {
+display: grid;
+grid-template-columns: 1fr 1fr;
+gap: 1rem;
+padding: 1rem 0;
+border-bottom: 1px solid var(--border-color);
+font-size: 0.8rem;
+}
+.receipt-customer span { display: block; color: var(--slate-400); }
+
+.receipt-table {
+width: 100%;
+border-collapse: collapse;
+margin: 1rem 0;
+font-size: 0.85rem;
+}
+.receipt-table th {
+text-align: right;
+padding-bottom: 0.5rem;
+border-bottom: 1px solid var(--border-color);
+color: var(--slate-400);
+}
+.receipt-table th:nth-child(2), .receipt-table td:nth-child(2) { text-align: center; }
+.receipt-table th:last-child, .receipt-table td:last-child { text-align: left; }
+.receipt-table td { padding: 0.65rem 0; border-bottom: 1px solid var(--bg-light); }
+
+.receipt-totals {
+background: var(--bg-body);
+padding: 1rem;
+border-radius: 16px;
+border: 1px solid var(--border-color);
+display: flex;
+flex-direction: column;
+gap: 0.4rem;
+font-size: 0.85rem;
+}
+.receipt-totals > div { display: flex; justify-content: space-between; }
+.receipt-totals .total-row {
+padding-top: 0.5rem;
+border-top: 1px solid var(--border-color);
+font-size: 1.05rem;
+font-weight: 800;
+}
+
+.receipt-note {
+text-align: center;
+font-size: 0.75rem;
+color: var(--slate-400);
+margin-top: 1.25rem;
+}
+
+.receipt-actions {
+padding: 1rem 1.5rem;
+background: var(--bg-light);
+border-top: 1px solid var(--border-color);
+display: flex;
+justify-content: flex-end;
+gap: 0.75rem;
+}
+
+.orders-list {
+display: flex;
+flex-direction: column;
+gap: 0.75rem;
+max-height: 360px;
+overflow-y: auto;
+margin-top: 1rem;
+}
+
+.order-card {
+padding: 1rem;
+border: 1px solid var(--border-color);
+border-radius: 16px;
+background: var(--bg-body);
+display: flex;
+justify-content: space-between;
+align-items: center;
+gap: 1rem;
+}
+
+@media print {
+body * { visibility: hidden; }
+#printable-receipt-area, #printable-receipt-area * { visibility: visible; }
+#printable-receipt-area {
+position: fixed;
+inset: 0;
+width: 100%;
+padding: 20px;
+}
+.no-print { display: none !important; }
+}

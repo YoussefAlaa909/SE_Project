@@ -1,0 +1,143 @@
+/* =========================================================================
+شريط التنقل العلوي (Header / Navbar)
+========================================================================= */
+.navbar {
+background: rgba(255, 255, 255, 0.95);
+backdrop-filter: blur(10px);
+border-bottom: 1px solid var(--border-color);
+position: sticky;
+top: 0;
+z-index: 40;
+}
+
+.navbar-content {
+display: flex;
+align-items: center;
+justify-content: space-between;
+height: 76px;
+gap: 1rem;
+}
+
+.brand {
+display: flex;
+align-items: center;
+gap: 0.75rem;
+cursor: pointer;
+}
+
+.brand-icon {
+width: 44px;
+height: 44px;
+border-radius: 12px;
+background: linear-gradient(135deg, var(--slate-900), #1e40af);
+color: var(--amber);
+display: flex;
+align-items: center;
+justify-content: center;
+font-size: 1.25rem;
+}
+
+.brand-text h1 {
+font-size: 1.35rem;
+font-weight: 800;
+color: var(--slate-900);
+line-height: 1.1;
+}
+
+.brand-text p {
+font-size: 0.7rem;
+color: var(--slate-500);
+}
+
+.search-box {
+flex: 1;
+max-width: 420px;
+position: relative;
+}
+
+.search-box input {
+width: 100%;
+background: var(--bg-light);
+border: 1px solid var(--border-color);
+border-radius: var(--radius);
+padding: 0.65rem 2.5rem 0.65rem 1rem;
+font-size: 0.875rem;
+transition: 0.2s;
+}
+
+.search-box input:focus {
+background: #fff;
+border-color: var(--blue);
+}
+
+.search-box svg {
+position: absolute;
+right: 0.9rem;
+top: 50%;
+transform: translateY(-50%);
+color: var(--slate-400);
+pointer-events: none;
+}
+
+.nav-actions {
+display: flex;
+align-items: center;
+gap: 0.6rem;
+}
+
+.auth-buttons {
+display: flex;
+align-items: center;
+gap: 0.4rem;
+}
+
+.user-profile {
+display: flex;
+align-items: center;
+gap: 0.6rem;
+background: var(--bg-body);
+border: 1px solid var(--border-color);
+padding: 0.35rem 0.75rem;
+border-radius: var(--radius);
+}
+
+.user-avatar {
+width: 32px;
+height: 32px;
+border-radius: 8px;
+background: var(--blue);
+color: #fff;
+display: flex;
+align-items: center;
+justify-content: center;
+font-weight: 700;
+}
+
+.user-info {
+display: flex;
+flex-direction: column;
+font-size: 0.75rem;
+}
+
+.user-info span { color: var(--slate-400); line-height: 1; }
+.user-info strong { color: var(--slate-800); max-width: 100px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.btn-icon-danger {
+color: var(--slate-400);
+padding: 0.4rem;
+border-radius: 8px;
+}
+.btn-icon-danger:hover { color: var(--red); background: #fef2f2; }
+
+.badge {
+background: var(--slate-900);
+color: #fff;
+font-size: 0.75rem;
+padding: 0.1rem 0.5rem;
+border-radius: 99px;
+}
+
+@media (max-width: 640px) {
+.search-box { display: none; }
+.hide-mobile { display: none; }
+}

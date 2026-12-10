@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>حقائبي | متجر الحقائب المتكامل</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <!-- <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet"> -->
+    <link rel="stylesheet" href="css/base.css">
+    
+</head>
+
+<body>
+
+    <!-- الإشعارات المنبثقة -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- شريط التنقل العلوي -->
+    <header class="navbar">
+        <div class="container navbar-content">
+
+            <!-- الشعار -->
+            <div class="brand" onclick="app.navigate('home')">
+                <div class="brand-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="22" height="22">
+                        <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>
+                    </svg>
+                </div>
+                <div class="brand-text">
+                    <h1>حقائبي</h1>
+                    <p>متجر الحقائب العصري</p>
+                </div>
+            </div>
+
+            <!-- شريط البحث -->
+            <div class="search-box">
+                <input type="text" id="desktop-search" oninput="app.handleSearch(this.value)"
+                    placeholder="ابحث عن حقيبة ظهر، لابتوب، سفر، يد...">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18">
+                    <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+                </svg>
+            </div>
+
+            <!-- أزرار التحكم -->
+            <div class="nav-actions">
+                <button id="nav-orders-btn" onclick="app.openOrdersModal()" class="btn btn-ghost hidden">
+                    <svg class="text-blue" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18">
+                        <path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 17.5v-11"/>
+                    </svg>
+                    <span>فواتيري</span>
+                </button>
+
+                <!-- حالة تسجيل الخروج -->
+                <div id="nav-auth-logged-out" class="auth-buttons">
+                    <button onclick="app.openAuthModal('login')" class="btn btn-ghost">دخول</button>
+                    <button onclick="app.openAuthModal('register')" class="btn btn-primary">حساب جديد</button>
+                </div>
+
+                <!-- حالة تسجيل الدخول -->
+                <div id="nav-auth-logged-in" class="user-profile hidden">
+                    <div class="user-avatar" id="user-avatar-initial">م</div>
+                    <div class="user-info">
+                        <span>مرحباً بك</span>
+                        <strong id="nav-user-name">مستخدم</strong>
+                    </div>
+                    <button onclick="app.logout()" title="تسجيل الخروج" class="btn-icon-danger">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18">
+                            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/>
+                        </svg>
+                    </button>
+                </div>
+
+                <!-- زر السلة -->
+                <button onclick="app.toggleCart(true)" class="btn btn-amber">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18">
+                        <circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/>
+                    </svg>
+                    <span class="hide-mobile">السلة</span>
+                    <span id="cart-badge" class="badge">0</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- المحتوى الرئيسي -->
+    <main>
+
+        <!-- القسم الترحيبي (Hero) -->
+        <section class="hero">
+            <div class="container hero-grid">
+                <div class="hero-content">
+                    <div class="hero-tag">
+                        <svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16">
+                            <path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/>
+                        </svg>
+                        <span>تشكيلة 2025 المتكاملة لجميع الاستخدامات</span>
+                    </div>
+                    <h2>أناقة وعملية في كل رحلة.. <span>اكتشف حقيبتك المثالية</span></h2>
+                    <p>نوفر لك تشكيلة مختارة بعناية من حقائب الظهر، حقائب اللابتوب المقاومة للصدمات، حقائب السفر، وحقائب
+                        اليد الفاخرة بأعلى جودة وأفضل الأسعار في مصر.</p>
+                    <div class="hero-actions">
+                        <a href="#catalog-section" class="btn btn-amber btn-lg">
+                            <span>تصفح المنتجات الآن</span>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18">
+                                <path d="M12 5v14"/><path d="m19 12-7 7-7-7"/>
+                            </svg>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="hero-showcase">
+                    <div class="showcase-card">
+                        <div class="showcase-grid">
+                            <div class="showcase-item">
+                                <svg class="text-amber" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="24" height="24">
+                                    <rect width="20" height="14" x="2" y="7" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>
+                                </svg>
+                                <strong>حقائب أعمال</strong>
+                                <span>حماية 15.6 بوصة</span>
+                            </div>
+                            <div class="showcase-item">
+                                <svg class="text-blue" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="24" height="24">
+                                    <rect width="14" height="16" x="5" y="4" rx="2"/><path d="M9 4V2h6v2"/><circle cx="8" cy="21" r="1"/><circle cx="16" cy="21" r="1"/>
+                                </svg>
+                                <strong>حقائب سفر</strong>
+                                <span>خفيفة ومتينة</span>
+                            </div>
+                            <div class="showcase-item">
+                                <svg class="text-emerald" viewBox="0 0 24 24" fill="currentColor" width="24" height="24">
+                                    <path
+                                        d="M9 5a3 3 0 0 1 6 0v1h1a4 4 0 0 1 4 4v9a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3v-9a4 4 0 0 1 4-4h1V5zm2 0v1h2V5a1 1 0 1 0-2 0zm-3 8v5h8v-5H8zm2 2h4v1h-4v-1z" />
+                                </svg>
+                                <strong>حقائب ظهر</strong>
+                                <span>مقاومة للماء</span>
+                            </div>
+                            <div class="showcase-item">
+                                <svg class="text-rose" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="24" height="24">
+                                    <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>
+                                </svg>
+                                <strong>حقائب يد</strong>
+                                <span>تصميمات عصرية</span>
+                            </div>
+                        </div>
+                        <div class="showcase-footer">
+                            <span><svg class="text-emerald" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16" style="vertical-align: middle;"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="m9 12 2 2 4-4"/></svg> ضمان استبدال 14 يوم</span>
+                            <span><svg class="text-amber" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16" style="vertical-align: middle;"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg> شحن لجميع المحافظات</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- قسم المنتجات والتصنيفات -->
+        <section id="catalog-section" class="container catalog">
+            <div class="catalog-header">
+                <div>
+                    <h3>تشكيلة الحقائب المتوفرة</h3>
+                    <p>اختر الفئة المناسبة لاحتياجك وأضف المنتجات إلى سلة المشتريات</p>
+                </div>
+                <div id="category-filters" class="category-list"></div>
+            </div>
+
+            <!-- شبكة المنتجات -->
+            <div id="products-grid" class="products-grid"></div>
+
+            <!-- حالة عدم وجود نتائج -->
+            <div id="empty-search-state" class="empty-state hidden">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="48" height="48">
+                    <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/>
+                </svg>
+                <h4>لا توجد حقائب مطابقة لبحثك</h4>
+                <p>جرب البحث بكلمة أخرى أو تصفح جميع الأقسام</p>
+                <button onclick="app.resetFilters()" class="btn btn-blue">عرض كل الحقائب</button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- التذييل (Footer) -->
+    <footer class="footer">
+        <div class="container footer-content">
+            <div class="footer-brand">
+                <svg class="text-amber" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20">
+                    <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>
+                </svg>
+                <span>متجر حقائبي (Haqaebi Store)</span>
+            </div>
+            <p>مشروع هندسة البرمجيات (Software Engineering Project) — نظام متكامل لإدارة المبيعات والفواتير</p>
+            <span class="status-pill">
+                <span class="dot"></span>
+                يعمل بقاعدة البيانات المحلية (LocalStorage)
+            </span>
+        </div>
+    </footer>
+
+    <!-- 1. نافذة تسجيل الدخول وإنشاء الحساب -->
+    <div id="auth-modal" class="modal-backdrop hidden">
+        <div class="modal-box">
+            <button onclick="app.closeAuthModal()" class="modal-close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+
+            <div class="modal-header">
+                <div class="modal-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="24" height="24">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><circle cx="12" cy="10" r="3"/><path d="M7 20.662V19a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v1.662"/>
+                    </svg>
+                </div>
+                <h3 id="auth-modal-title">تسجيل الدخول</h3>
+                <p id="auth-modal-subtitle">أدخل بياناتك للوصول إلى سلتك وفواتيرك</p>
+            </div>
+
+            <div class="auth-tabs">
+                <button id="tab-login" onclick="app.switchAuthTab('login')" class="active">تسجيل الدخول</button>
+                <button id="tab-register" onclick="app.switchAuthTab('register')">إنشاء حساب جديد</button>
+            </div>
+
+            <form id="auth-form" onsubmit="app.handleAuthSubmit(event)" class="form-stack">
+                <div id="auth-name-group" class="form-group hidden">
+                    <label>الاسم الكامل</label>
+                    <div class="input-icon">
+                        <input type="text" id="auth-name" placeholder="مثال: أحمد محمد">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18">
+                            <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+                        </svg>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>البريد الإلكتروني</label>
+                    <div class="input-icon">
+                        <input type="email" id="auth-email" required placeholder="name@example.com" dir="ltr">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18">
+                            <rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+                        </svg>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>كلمة المرور</label>
+                    <div class="input-icon">
+                        <input type="password" id="auth-password" required minlength="6" placeholder="••••••••"
+                            dir="ltr">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18">
+                            <rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                        </svg>
+                    </div>
+                    <small>يجب أن تتكون كلمة المرور من 6 أحرف على الأقل</small>
+                </div>
+
+                <div id="auth-error-box" class="alert-error hidden"></div>
+
+                <button type="submit" id="auth-submit-btn" class="btn btn-blue btn-full">
+                    <span>تسجيل الدخول</span>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 2. القائمة الجانبية لسلة المشتريات -->
+    <div id="cart-drawer" class="drawer-backdrop hidden">
+        <div onclick="app.toggleCart(false)" class="drawer-overlay"></div>
+        <aside class="drawer-panel">
+            <div class="drawer-header">
+                <div>
+                    <svg class="text-amber" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20">
+                        <circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/>
+                    </svg>
+                    <h3>سلة المشتريات</h3>
+                    <span id="drawer-cart-count" class="count-pill">0</span>
+                </div>
+                <button onclick="app.toggleCart(false)" class="modal-close-static"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+            </div>
+
+            <div id="cart-items-container" class="drawer-body"></div>
+
+            <div id="cart-footer" class="drawer-footer">
+                <div class="summary-rows">
+                    <div><span>المجموع الفرعي:</span><strong id="cart-subtotal">0 ج.م</strong></div>
+                    <div><span>ضريبة القيمة المضافة (14%):</span><strong id="cart-tax">0 ج.م</strong></div>
+                    <div><span>مصاريف الشحن:</span><strong id="cart-shipping">50 ج.م</strong></div>
+                    <div class="total-row"><span>الإجمالي النهائي:</span><strong id="cart-total">0 ج.م</strong></div>
+                </div>
+                <button onclick="app.openCheckoutModal()" class="btn btn-primary btn-full">
+                    <span>إتمام الشراء وإصدار الفاتورة</span>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18">
+                        <path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>
+                    </svg>
+                </button>
+            </div>
+        </aside>
+    </div>
+
+    <!-- 3. نافذة إتمام الطلب -->
+    <div id="checkout-modal" class="modal-backdrop hidden">
+        <div class="modal-box modal-lg">
+            <button onclick="app.closeCheckoutModal()" class="modal-close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+
+            <div class="modal-header-right">
+                <span class="pill-blue">الخطوة الأخيرة</span>
+                <h3>بيانات التوصيل والدفع</h3>
+                <p>أدخل عنوان التوصيل لإصدار الفاتورة الرسمية وتأكيد الطلب</p>
+            </div>
+
+            <form id="checkout-form" onsubmit="app.processOrder(event)" class="form-stack">
+                <div class="form-group">
+                    <label>اسم المستلم</label>
+                    <input type="text" id="checkout-name" required>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>رقم الهاتف</label>
+                        <input type="tel" id="checkout-phone" required placeholder="010xxxxxxxx">
+                    </div>
+                    <div class="form-group">
+                        <label>المحافظة / المدينة</label>
+                        <select id="checkout-city">
+                            <option value="القاهرة">القاهرة</option>
+                            <option value="الجيزة">الجيزة</option>
+                            <option value="الإسكندرية">الإسكندرية</option>
+                            <option value="الفيوم">الفيوم</option>
+                            <option value="المنصورة">المنصورة</option>
+                            <option value="طنطا">طنطا</option>
+                            <option value="أسيوط">أسيوط</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>العنوان بالتفصيل</label>
+                    <input type="text" id="checkout-address" required placeholder="اسم الشارع، رقم العمارة، الدور...">
+                </div>
+
+                <div class="form-group">
+                    <label>طريقة الدفع</label>
+                    <div class="radio-grid">
+                        <label class="radio-card">
+                            <input type="radio" name="paymentMethod" value="الدفع عند الاستلام (COD)" checked>
+                            <span>الدفع عند الاستلام</span>
+                        </label>
+                        <label class="radio-card">
+                            <input type="radio" name="paymentMethod" value="بطاقة بنكية / فودافون كاش">
+                            <span>بطاقة / محفظة إلكترونية</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="checkout-summary">
+                    <span>المبلغ المطلوب سداده:</span>
+                    <strong id="checkout-final-amount">0 ج.م</strong>
+                </div>
+
+                <button type="submit" class="btn btn-emerald btn-full">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18">
+                        <path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 17.5v-11"/>
+                    </svg>
+                    <span>تأكيد الطلب وإصدار الإيصال</span>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 4. نافذة الفاتورة الرسمية القابلة للطباعة -->
+    <div id="receipt-modal" class="modal-backdrop hidden">
+        <div class="modal-box modal-xl no-padding">
+            <div id="printable-receipt-area" class="receipt-paper">
+                <div class="receipt-top">
+                    <div>
+                        <div class="receipt-logo">
+                            <svg class="text-amber" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="24" height="24">
+                                <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>
+                            </svg>
+                            <h2>متجر حقائبي</h2>
+                        </div>
+                        <p>فاتورة ضريبية مبسطة وإيصال استلام</p>
+                    </div>
+                    <div class="receipt-meta">
+                        <span class="badge-success">تم التأكيد بنجاح</span>
+                        <p id="receipt-id">#ORD-000000</p>
+                        <small id="receipt-date">2025/01/01</small>
+                    </div>
+                </div>
+
+                <div class="receipt-customer">
+                    <div>
+                        <span>بيانات العميل:</span>
+                        <strong id="receipt-customer-name">-</strong>
+                        <p id="receipt-customer-phone">-</p>
+                    </div>
+                    <div>
+                        <span>عنوان التوصيل والدفع:</span>
+                        <strong id="receipt-customer-address">-</strong>
+                        <p id="receipt-payment-method" class="text-blue">-</p>
+                    </div>
+                </div>
+
+                <table class="receipt-table">
+                    <thead>
+                        <tr>
+                            <th>المنتج</th>
+                            <th>الكمية</th>
+                            <th>السعر</th>
+                        </tr>
+                    </thead>
+                    <tbody id="receipt-items-list"></tbody>
+                </table>
+
+                <div class="receipt-totals">
+                    <div><span>المجموع الفرعي:</span><strong id="receipt-subtotal">0 ج.م</strong></div>
+                    <div><span>ضريبة القيمة المضافة (14%):</span><strong id="receipt-tax">0 ج.م</strong></div>
+                    <div><span>رسوم التوصيل:</span><strong id="receipt-shipping">50 ج.م</strong></div>
+                    <div class="total-row"><span>الإجمالي المدفوع:</span><strong id="receipt-total">0 ج.م</strong></div>
+                </div>
+
+                <p class="receipt-note">شكراً لتسوقك من متجر حقائبي! يحتفظ العميل بهذا الإيصال كمرجع لعملية الشراء.</p>
+            </div>
+
+            <div class="receipt-actions no-print">
+                <button onclick="window.print()" class="btn btn-blue">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18">
+                        <polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/>
+                    </svg>
+                    <span>طباعة / حفظ كـ PDF</span>
+                </button>
+                <button onclick="app.closeReceiptModal()" class="btn btn-outline">إغلاق</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 5. نافذة سجل الفواتير السابقة -->
+    <div id="orders-modal" class="modal-backdrop hidden">
+        <div class="modal-box modal-xl">
+            <button onclick="app.closeOrdersModal()" class="modal-close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+            <div class="modal-header-right">
+                <h3><svg class="text-blue" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="22" height="22" style="vertical-align: middle; margin-left: 6px;"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg> سجل الطلبات والفواتير السابقة</h3>
+                <p>يمكنك استعراض وطباعة أي فاتورة سابقة قمت بإصدارها</p>
+            </div>
+            <div id="orders-history-list" class="orders-list"></div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+
+</html>
